@@ -1,4 +1,4 @@
-# Company Lab Infrastructure — Architecture Guide
+# Proxmox K8s Infrastructure Lab — Architecture Guide
 
 เอกสารอธิบายแต่ละ component ว่าคืออะไร ทำอะไร ทำงานยังไง
 

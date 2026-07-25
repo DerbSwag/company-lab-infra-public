@@ -1,6 +1,6 @@
-# Company Lab Infrastructure 🏢 [![Validate](https://github.com/DerbSwag/company-lab-infra/actions/workflows/validate.yml/badge.svg)](https://github.com/DerbSwag/company-lab-infra/actions/workflows/validate.yml)
+# Proxmox K8s Infrastructure Lab [![Validate](https://github.com/DerbSwag/proxmox-k8s-infra/actions/workflows/validate.yml/badge.svg)](https://github.com/DerbSwag/proxmox-k8s-infra/actions/workflows/validate.yml)
 
-GitOps repository for Company Lab (Proxmox + k3s cluster).
+Sanitized GitOps portfolio repository for a Proxmox + k3s infrastructure lab.
 
 ---
 
@@ -55,7 +55,7 @@ GitOps repository for Company Lab (Proxmox + k3s cluster).
 
 ## 🏗️ Repository Structure
 
-    company-lab-infra/
+    proxmox-k8s-infra/
     ├── terraform/
     │   ├── main.tf                  # Proxmox VM provisioning
     │   ├── variables.tf             # VM specs (CPU, RAM, disk, IP)
@@ -251,7 +251,7 @@ See: `k8s/security-hardening/README.md`
 |------|--------|-------|
 | Zabbix to Lark alert | ✅ Verified | 3 media types (Linux/Windows/CCTV), all sending successfully |
 | False alert suppression | ✅ Verified | KubeProxyDown / KubeControllerManagerDown / KubeSchedulerDown — no longer firing |
-| VPN tunnel Home to Company | ❌ Cancelled | Keep personal and work networks separated |
+| VPN tunnel to private network | ❌ Cancelled | Keep personal and work networks separated |
 
 ---
 
