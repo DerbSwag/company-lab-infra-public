@@ -10,11 +10,11 @@
 
 **ทำอะไร:**
 - รัน VM ทั้งหมดของ lab (k8s nodes + dns-server)
-- Cluster 2 nodes (pve01 + pve02) ทำให้มี HA capability
+- Cluster 2 nodes (hypervisor-01 + hypervisor-02) ทำให้มี HA capability
 
 **ทำงานยังไง:**
-- pve01 (192.0.2.1) — host VM 103, 200, 201
-- pve02 (192.0.2.2) — host VM 210
+- hypervisor-01 (192.0.2.1) — host VM 103, 200, 201
+- hypervisor-02 (192.0.2.2) — host VM 210
 - ใช้ local-lvm (thin provisioning) เก็บ disk ของ VM
 - Backup ทุกอาทิตย์ 02:00 ด้วย vzdump snapshot mode
 - Firewall เปิด DROP policy อนุญาตเฉพาะ LAN
@@ -31,7 +31,7 @@
 
 **ทำงานยังไง:**
 - 1 master (control plane) + 2 workers
-- ใช้ flannel เป็น CNI (pod network 10.42.0.0/16)
+- ใช้ flannel เป็น CNI (pod network <POD_CIDR>)
 - ใช้ local-path-provisioner สำหรับ persistent storage
 - kubectl ใช้ได้เฉพาะบน k8s-master
 
@@ -86,11 +86,11 @@ Node/Pod → Prometheus scrape metrics ทุก 30s
 
 ## 📡 Zabbix v7.0 (Infrastructure Monitoring)
 
-**คืออะไร:** Enterprise monitoring platform สำหรับ monitor ทุกอย่าง (servers, network, CCTV)
+**คืออะไร:** Enterprise monitoring platform สำหรับ monitor ทุกอย่าง (servers, network, camera)
 
 **ทำอะไร:**
-- Monitor 14 hosts: k8s nodes, Proxmox, Windows servers, CCTV (SNMP)
-- ส่ง alert ไป Lark เมื่อมีปัญหา (3 media types: Linux/Windows/CCTV)
+- Monitor 14 hosts: k8s nodes, Proxmox, Windows servers, camera (SNMP)
+- ส่ง alert ไป Lark เมื่อมีปัญหา (3 media types: Linux/Windows/camera)
 
 **ทำงานยังไง:**
 - Zabbix Server รันบน k8s (namespace: zabbix)

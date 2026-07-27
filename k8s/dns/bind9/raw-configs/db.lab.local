@@ -14,8 +14,8 @@ dns-server      IN      A       192.0.2.143
 k8s-master      IN      A       192.0.2.140
 k8s-worker-01   IN      A       192.0.2.141
 k8s-worker-02   IN      A       192.0.2.142
-pve01           IN      A       192.0.2.95
-pve02           IN      A       192.0.2.96
+hypervisor-01           IN      A       192.0.2.95
+hypervisor-02           IN      A       192.0.2.96
 
 ; Services
 grafana         IN      A       192.0.2.140

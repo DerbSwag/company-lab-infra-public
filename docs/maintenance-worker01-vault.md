@@ -8,7 +8,7 @@
 ## Pre-flight (both tasks)
 
 ```bash
-ssh devops@192.0.2.10
+ssh labuser@192.0.2.10
 export PATH=$PATH:/usr/local/bin
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 kubectl get nodes            # all Ready (worker-01 currently cordoned)
@@ -44,7 +44,7 @@ kubectl drain k8s-worker-01 --ignore-daemonsets --delete-emptydir-data --force
 sudo cat /var/lib/rancher/k3s/server/node-token   # = $TOKEN
 
 # 3. On worker-01: stop everything and uninstall the agent cleanly
-ssh devops@192.0.2.11
+ssh labuser@192.0.2.11
 sudo systemctl stop k3s k3s-agent 2>/dev/null
 sudo /usr/local/bin/k3s-agent-uninstall.sh        # removes agent, CNI, iptables
 #   verify nothing left:

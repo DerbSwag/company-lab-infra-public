@@ -1,8 +1,8 @@
 #!/bin/bash
-echo "--- SRV-APP01 (203.0.113.23) ---"
+echo "--- APP-SERVER-02 (203.0.113.23) ---"
 ping -c 2 -W 2 203.0.113.23 2>&1 | tail -3
 
-echo "--- SRV-ERP (198.51.100.9) ---"
+echo "--- APP-SERVER-03 (198.51.100.9) ---"
 ping -c 2 -W 2 198.51.100.9 2>&1 | tail -3
 
 echo "--- k8s-worker-01 disk ---"

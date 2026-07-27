@@ -4,7 +4,7 @@
   vars:
     zabbix_server: "192.0.2.10"
     zabbix_server_active: "192.0.2.10"
-    zabbix_agent_allow: "192.0.2.10,10.42.0.0/16"
+    zabbix_agent_allow: "192.0.2.10,<POD_CIDR>"
   tasks:
     - name: Download Zabbix repo package
       get_url:

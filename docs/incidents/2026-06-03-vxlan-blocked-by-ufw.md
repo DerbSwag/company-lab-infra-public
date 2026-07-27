@@ -15,7 +15,7 @@
 
 UFW `INPUT` policy set to `DROP` on all cluster nodes. VXLAN overlay traffic (UDP 8472) between nodes was silently blocked, breaking cross-node pod networking.
 
-Additional finding: `cni0` bridge on worker-01 had stale IP (`10.42.0.1/24` instead of `10.42.1.1/24`) — fixed by k3s-agent restart.
+Additional finding: `cni0` bridge on worker-01 had a stale pod-network bridge address. It was fixed by restarting `k3s-agent`.
 
 Workers also couldn't rejoin cluster because TCP 6443 (API server) was blocked by the same firewall policy.
 

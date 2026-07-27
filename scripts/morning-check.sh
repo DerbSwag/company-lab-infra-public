@@ -1,6 +1,6 @@
 #!/bin/bash
 # Morning Health Check - Proxmox K8s Lab
-# Usage: ssh devops@192.0.2.10 'bash -s' < morning-check.sh
+# Usage: ssh labuser@192.0.2.10 'bash -s' < morning-check.sh
 
 echo "=========================================="
 echo "  🌅 Morning Health Check - $(date '+%Y-%m-%d %H:%M')"

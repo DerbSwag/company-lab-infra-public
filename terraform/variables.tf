@@ -3,7 +3,7 @@ variable "proxmox_url" {
 }
 
 variable "proxmox_user" {
-  default = "root@pam"
+  default = "admin@pam"
 }
 
 variable "proxmox_password" {
@@ -41,7 +41,7 @@ variable "vms" {
   default = {
     master = {
       name   = "k8s-master"
-      node   = "pve01"
+      node   = "hypervisor-01"
       vmid   = 200
       cores  = 2
       memory = 4096
@@ -50,7 +50,7 @@ variable "vms" {
     }
     worker-01 = {
       name   = "k8s-worker-01"
-      node   = "pve01"
+      node   = "hypervisor-01"
       vmid   = 201
       cores  = 2
       memory = 4096
@@ -59,7 +59,7 @@ variable "vms" {
     }
     worker-02 = {
       name   = "k8s-worker-02"
-      node   = "pve02"
+      node   = "hypervisor-02"
       vmid   = 210
       cores  = 2
       memory = 4096
@@ -68,7 +68,7 @@ variable "vms" {
     }
     linux-lab = {
       name   = "linux-lab"
-      node   = "pve01"
+      node   = "hypervisor-01"
       vmid   = 101
       cores  = 2
       memory = 2048
