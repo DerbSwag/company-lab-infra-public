@@ -34,12 +34,27 @@ spec:
         spec:
           serviceAccountName: vault-unsealer
           restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            runAsGroup: 1000
+            fsGroup: 1000
           containers:
             - name: unseal
               image: hashicorp/vault:1.21.2
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
               env:
                 - name: VAULT_ADDR
-                  value: "http://vault.vault.svc:8200"
+                  value: "https://vault.vault.svc:8200"
+                # If using internal cluster CA, set VAULT_CACERT or trust bundle
+                - name: VAULT_SKIP_VERIFY
+                  value: "false"
                 - name: UNSEAL_KEY
                   valueFrom:
                     secretKeyRef:
@@ -53,6 +68,7 @@ spec:
                   if vault status -format=json 2>/dev/null | grep -q '"sealed": *false'; then
                     echo "vault already unsealed"; exit 0
                   fi
-                  echo "vault sealed -> unsealing"
-                  vault operator unseal "$UNSEAL_KEY" >/dev/null
+                  echo "vault sealed -> unsealing via stdin"
+                  # Pass unseal key via stdin rather than command-line argument
+                  vault operator unseal - <<< "$UNSEAL_KEY" >/dev/null
                   vault status -format=json | grep '"sealed"'

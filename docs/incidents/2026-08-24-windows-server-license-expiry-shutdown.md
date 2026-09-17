@@ -2,7 +2,7 @@
 
 ## Status
 
-Partially mitigated. License-expiry shutdowns were confirmed from Windows event evidence. Long-term remediation requires an organization-authorized Windows Server license and a security review of any unapproved activation tooling.
+Resolved. The host was moved to an organization-authorized licensing path, related security cleanup was completed, and a 48-hour post-remediation monitoring window showed no repeat licensing shutdown or unexpected restart event.
 
 ## Scope and impact
 
@@ -18,21 +18,21 @@ This distinguishes those shutdowns from a crash or power loss: the shutdown was 
 
 The confirmed shutdowns occurred because the Windows Server installation reached license expiry.
 
-## Important boundary
+## Earlier restart evidence
 
-Earlier Kernel-Power and unexpected-shutdown events were observed before the first confirmed license-enforcement event. They remain a separate investigation; the license finding must not be used to close power, hardware, or operating-system fault analysis prematurely.
+Earlier Kernel-Power and unexpected-shutdown events were observed before the first confirmed license-enforcement event. They cannot be attributed to licensing from the evidence reviewed. They did not recur during the 48-hour post-remediation monitoring window; investigate them separately if they return.
 
 ## Response
 
 1. Restored host and guest availability.
 2. Preserved System event evidence before changing licensing state.
 3. Verified the operating-system edition and activation state.
-4. Documented that production systems must use an authorized Retail, MAK, or organization KMS licensing path.
-5. Added a follow-up to rotate privileged credentials and review any unapproved activation software or persistence mechanisms.
+4. Moved the host to an authorized Retail, MAK, or organization KMS licensing path.
+5. Completed credential rotation and review/removal of unapproved activation tooling.
 
 ## Verification
 
-After remediation, verify the Windows license state with `slmgr.vbs /dlv` and `slmgr.vbs /xpr`, then observe the host for renewed Event ID 1074 and unexpected restart events.
+`slmgr.vbs /dlv` confirmed `Licensed` through the approved licensing channel, and `slmgr.vbs /xpr` was consistent with that channel. No new Windows Event IDs 41, 6008, 1074, 1001, or actionable WHEA events were observed during the completed 48-hour monitoring window; monitoring also showed the host and affected guests available without repeat restart or agent-unavailable alerts.
 
 ## Lessons learned
 

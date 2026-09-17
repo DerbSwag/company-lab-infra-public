@@ -4,7 +4,8 @@
   vars:
     zabbix_server: "192.0.2.10"
     zabbix_server_active: "192.0.2.10"
-    zabbix_agent_allow: "192.0.2.10,<POD_CIDR>"
+    # Strict server restriction: Only allow the dedicated Zabbix server IP (never POD_CIDR)
+    zabbix_agent_allow: "192.0.2.10"
   tasks:
     - name: Download Zabbix repo package
       get_url:
@@ -30,8 +31,15 @@
           Server={{ zabbix_agent_allow }}
           ServerActive={{ zabbix_server_active }}
           Hostname={{ inventory_hostname }}
-          EnableRemoteCommands=1
+          # SECURITY: Disable remote command execution to prevent RCE
+          EnableRemoteCommands=0
+          DenyKey=system.run[*]
           LogFile=/var/log/zabbix/zabbix_agentd.log
+          # TLS / PSK Encryption settings
+          # TLSConnect=psk
+          # TLSAccept=psk
+          # TLSPSKIdentity={{ inventory_hostname }}
+          # TLSPSKFile=/etc/zabbix/zabbix_agentd.psk
         dest: /etc/zabbix/zabbix_agentd.conf
       notify: restart zabbix-agent
 

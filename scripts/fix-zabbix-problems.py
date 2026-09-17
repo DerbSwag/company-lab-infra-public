@@ -1,28 +1,36 @@
 #!/usr/bin/env python3
 """Fix Zabbix problems: set SNMP macro, suppress noise alerts"""
+import json
 import os
-import urllib.request, json, sys
+import sys
+import urllib.request
 
 URL = os.environ.get("ZBX_URL", "http://localhost:30080/api_jsonrpc.php")
 USER = os.environ.get("ZBX_USER")
 PASSWORD = os.environ.get("ZBX_PASS")
+SNMP_COMMUNITY = os.environ.get("SNMP_COMMUNITY")
 REQ_ID = 0
 
-if not USER or not PASSWORD:
-    raise SystemExit("Set ZBX_USER and ZBX_PASS before running this script.")
+if not USER or not PASSWORD or not SNMP_COMMUNITY:
+    raise SystemExit("Set ZBX_USER, ZBX_PASS, and SNMP_COMMUNITY before running this script.")
 
 def api(method, params, token=None):
     global REQ_ID
     REQ_ID += 1
-    body = {"jsonrpc": "2.0", "method": method, "params": params, "id": REQ_ID}
+    body = {
+        "jsonrpc": "2.0",
+        "method": method,
+        "params": params,
+        "id": REQ_ID
+    }
     if token:
         body["auth"] = token
-    data = json.dumps(body).encode()
-    req = urllib.request.Request(URL, data=data, headers={"Content-Type": "application/json"})
+    data = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(URL, data=data, headers={"Content-Type": "application/json-rpc"})
     resp = urllib.request.urlopen(req)
-    result = json.loads(resp.read())
+    result = json.loads(resp.read().decode("utf-8"))
     if "error" in result:
-        print(f"  ERROR: {result['error']}")
+        print(f"  ❌ API Error: {result['error']}")
         return None
     return result.get("result")
 
@@ -41,12 +49,12 @@ print("=" * 50)
 macros = api("usermacro.get", {"globalmacro": True, "search": {"macro": "{$SNMP_COMMUNITY}"}}, token)
 if macros:
     # Update existing
-    result = api("usermacro.updateglobal", {"globalmacroid": macros[0]["globalmacroid"], "value": "REDACTED_COMMUNITY"}, token)
-    print(f"  ✅ Updated global macro {{$SNMP_COMMUNITY}} = public")
+    result = api("usermacro.updateglobal", {"globalmacroid": macros[0]["globalmacroid"], "value": SNMP_COMMUNITY}, token)
+    print(f"  ✅ Updated global macro {{$SNMP_COMMUNITY}}")
 else:
     # Create new
-    result = api("usermacro.createglobal", {"macro": "{$SNMP_COMMUNITY}", "value": "REDACTED_COMMUNITY"}, token)
-    print(f"  ✅ Created global macro {{$SNMP_COMMUNITY}} = public")
+    result = api("usermacro.createglobal", {"macro": "{$SNMP_COMMUNITY}", "value": SNMP_COMMUNITY}, token)
+    print(f"  ✅ Created global macro {{$SNMP_COMMUNITY}}")
 
 # === 2. Suppress noise alerts ===
 print(f"\n{'=' * 50}")
@@ -93,8 +101,5 @@ for p in problems:
         api("event.acknowledge", {"eventids": p["eventid"], "action": 1, "message": "Suppressed: noise service alert"}, token)
         closed += 1
 
-print(f"  ✅ Acknowledged {closed} noise alerts")
-
-print(f"\n{'=' * 50}")
-print("  Done!")
-print("=" * 50)
+print(f"  ✅ Closed {closed} noise problems")
+print("\nDone! Check Zabbix dashboard: http://localhost:30080")

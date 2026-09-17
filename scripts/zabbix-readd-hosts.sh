@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Re-add all monitored hosts to a fresh Zabbix via API.
 # Used during DR (2026-06-16) after Zabbix DB was lost.
-# Run from a host that can reach the Zabbix web NodePort.
-#   ZBX_URL=http://192.0.2.10:30080 ZBX_USER=<user> ZBX_PASS=<password> ./scripts/zabbix-readd-hosts.sh
+# Run from a host that can reach the Zabbix web NodePort:
+#   ZBX_URL=http://192.0.2.10:30080 ZBX_USER=<user> ZBX_PASS=<password> SNMP_COMMUNITY=<community> ./scripts/zabbix-readd-hosts.sh
 #
 # Host inventory source of truth: README.md "Monitored Hosts" table.
 # Templates assumed present in a default Zabbix 7.0 install:
@@ -12,6 +12,9 @@ set -euo pipefail
 ZBX_URL="${ZBX_URL:-http://localhost:30080}"
 ZBX_USER="${ZBX_USER:?set ZBX_USER}"
 ZBX_PASS="${ZBX_PASS:?set ZBX_PASS}"
+# SECURITY: Require explicit SNMP community string; do not default to weak "REDACTED_COMMUNITY"
+SNMP_COMMUNITY="${SNMP_COMMUNITY:?set SNMP_COMMUNITY}"
+
 API="$ZBX_URL/api_jsonrpc.php"
 H='Content-Type: application/json'
 call() { curl -s -X POST "$API" -H "$H" -d "$1"; }
@@ -33,7 +36,7 @@ add_agent() { # name ip groupid templateid
   call "{\"jsonrpc\":\"2.0\",\"method\":\"host.create\",\"params\":{\"host\":\"$1\",\"interfaces\":[{\"type\":1,\"main\":1,\"useip\":1,\"ip\":\"$2\",\"dns\":\"\",\"port\":\"10050\"}],\"groups\":[{\"groupid\":\"$3\"}]$tpl},\"auth\":\"$TOKEN\",\"id\":5}" >/dev/null && echo "added $1 ($2)"
 }
 add_snmp() { # name ip
-  call "{\"jsonrpc\":\"2.0\",\"method\":\"host.create\",\"params\":{\"host\":\"$1\",\"interfaces\":[{\"type\":2,\"main\":1,\"useip\":1,\"ip\":\"$2\",\"dns\":\"\",\"port\":\"161\",\"details\":{\"version\":2,\"community\":\"{\$SNMP_COMMUNITY}\"}}],\"groups\":[{\"groupid\":\"$GID_camera\"}],\"macros\":[{\"macro\":\"{\$SNMP_COMMUNITY}\",\"value\":\"REDACTED_COMMUNITY\"}]},\"auth\":\"$TOKEN\",\"id\":6}" >/dev/null && echo "added $1 ($2)"
+  call "{\"jsonrpc\":\"2.0\",\"method\":\"host.create\",\"params\":{\"host\":\"$1\",\"interfaces\":[{\"type\":2,\"main\":1,\"useip\":1,\"ip\":\"$2\",\"dns\":\"\",\"port\":\"161\",\"details\":{\"version\":2,\"community\":\"{\$SNMP_COMMUNITY}\"}}],\"groups\":[{\"groupid\":\"$GID_camera\"}],\"macros\":[{\"macro\":\"{\$SNMP_COMMUNITY}\",\"value\":\"$SNMP_COMMUNITY\"}]},\"auth\":\"$TOKEN\",\"id\":6}" >/dev/null && echo "added $1 ($2)"
 }
 
 add_agent "k8s-master"    "192.0.2.10" "$GID_LINUX" "10001"
